@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Weight">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <title>Weight</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Streak section - always visible */
+        .streak-section {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            border: 2px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .streak-number {
+            font-size: 72px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .streak-label {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+        }
+
+        .streak-fire {
+            font-size: 48px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Log section - always visible */
+        .log-section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .log-title {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .weight-input-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 32px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #60a5fa;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .unit-label {
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+        }
+
+        .log-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .log-btn:active {
+            transform: scale(0.98);
+        }
+
+        .log-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Simple dashboard */
+        .dashboard {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #60a5fa;
+        }
+
+        .stat-value.good {
+            color: #22c55e;
+        }
+
+        .stat-sublabel {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 3px;
+        }
+
+        /* Progress bar */
+        .progress-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #22c55e, #16a34a);
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+        }
+
+        /* Celebration overlay */
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .celebration.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .celebration-content {
+            text-align: center;
+            padding: 40px;
+            animation: scaleIn 0.4s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .celebration-emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .celebration-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .celebration-message {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+        }
+
+        .celebration-close {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Details toggle */
+        .details-toggle {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .details-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .details-section.show {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 8px;
+            height: 250px;
+            margin-bottom: 20px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .history-date {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .history-value {
+            font-weight: 600;
+            color: #60a5fa;
+        }
+
+        /* Backup section */
+        .backup-section {
+            background: rgba(220, 38, 38, 0.1);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .backup-section.show {
+            display: block;
+        }
+
+        .backup-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #fca5a5;
+        }
+
+        .backup-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logged-today {
+            text-align: center;
+            padding: 20px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .logged-today-emoji {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .logged-today-text {
+            font-size: 16px;
+            color: #86efac;
+            font-weight: 600;
+        }
+
+        /* Sunday body fat section */
+        .sunday-section {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.1));
+            border: 2px solid rgba(251, 191, 36, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .sunday-section.show {
+            display: block;
+        }
+
+        .sunday-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #fbbf24;
+        }
+
+        .sunday-subtitle {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 15px;
+        }
+
+        .sunday-instructions {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .bf-input-container {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .bf-input-container input {
+            padding: 15px;
+            font-size: 24px;
+        }
+
+        .percent-label {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Streak Section -->
+        <div class="streak-section">
+            <span class="streak-fire" id="streakEmoji">🔥</span>
+            <div class="streak-number" id="streakNumber">0</div>
+            <div class="streak-label">Day Streak</div>
+        </div>
+
+        <!-- Already logged today indicator -->
+        <div class="logged-today" id="loggedToday" style="display: none;">
+            <div class="logged-today-emoji">✅</div>
+            <div class="logged-today-text">Already logged today</div>
+        </div>
+
+        <!-- Log Section -->
+        <div class="log-section" id="logSection">
+            <div class="log-title">Today's Weight</div>
+            <div class="weight-input-container">
+                <input type="number" id="weightInput" step="0.1" placeholder="91.4" inputmode="decimal">
+                <span class="unit-label">kg</span>
+            </div>
+            <button class="log-btn" onclick="logWeight()">Log Weight</button>
+        </div>
+
+        <!-- Sunday Body Fat Section -->
+        <div class="sunday-section" id="sundaySection">
+            <div class="sunday-title">📸 Sunday Body Fat Check</div>
+            <div class="sunday-subtitle">Weekly measurement day</div>
+            <div class="sunday-instructions">
+                1. Take mirror photos (front + both sides)<br>
+                2. Send photos to Claude for body fat estimation<br>
+                3. Enter the percentage below
+            </div>
+            <div class="bf-input-container">
+                <input type="number" id="bfInput" step="0.1" placeholder="24.0" inputmode="decimal">
+                <span class="percent-label">%</span>
+            </div>
+            <button class="log-btn" onclick="logBodyFat()">Log Body Fat %</button>
+        </div>
+
+        <!-- Simple Dashboard -->
+        <div class="dashboard">
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">7-Day Average</div>
+                </div>
+                <div>
+                    <div class="stat-value" id="avgWeight">--</div>
+                </div>
+            </div>
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Body Fat %</div>
+                    <div class="stat-sublabel" id="bfDate">Not logged yet</div>
+                </div>
+                <div>
+                    <div class="stat-value" id="currentBF" style="color: #fbbf24;">--</div>
+                </div>
+            </div>
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Total Lost</div>
+                </div>
+                <div>
+                    <div class="stat-value good" id="totalLost">--</div>
+                </div>
+            </div>
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">To Goal</div>
+                    <div class="stat-sublabel">Target: 82 kg</div>
+                </div>
+                <div>
+                    <div class="stat-value" id="toGoal">--</div>
+                </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="progress-section">
+                <div class="progress-label">Progress to Goal</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">--</div>
+            </div>
+        </div>
+
+        <!-- Backup Warning -->
+        <div class="backup-section" id="backupSection">
+            <div class="backup-title">⚠️ Time to backup your data</div>
+            <button class="backup-btn" onclick="downloadBackup()">Download Backup</button>
+        </div>
+
+        <!-- Details Toggle -->
+        <div class="details-toggle">
+            <button class="toggle-btn" onclick="toggleDetails()">
+                <span id="detailsToggleText">Show Details & History</span>
+            </button>
+        </div>
+
+        <!-- Details Section (hidden by default) -->
+        <div class="details-section" id="detailsSection">
+            <div class="section-title">Weight Trend (Last 30 Days)</div>
+            <div class="chart-container">
+                <canvas id="weightChart"></canvas>
+            </div>
+
+            <div class="section-title">Recent History</div>
+            <div id="historyList"></div>
+
+            <div class="section-title" style="margin-top: 30px;">Settings</div>
+            <button class="toggle-btn" style="width: 100%; margin-bottom: 10px;" onclick="document.getElementById('restoreInput').click()">Restore from Backup</button>
+            <input type="file" id="restoreInput" style="display: none;" accept=".json" onchange="restoreBackup(event)">
+            <button class="toggle-btn" style="width: 100%; background: rgba(220, 38, 38, 0.2); border-color: rgba(220, 38, 38, 0.5);" onclick="clearAllData()">Clear All Data</button>
+        </div>
+
+        <!-- Celebration Overlay -->
+        <div class="celebration" id="celebration">
+            <div class="celebration-content">
+                <span class="celebration-emoji" id="celebrationEmoji">🎉</span>
+                <div class="celebration-title" id="celebrationTitle">Great Job!</div>
+                <div class="celebration-message" id="celebrationMessage">Keep it up!</div>
+                <button class="celebration-close" onclick="closeCelebration()">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        let chart;
+        let data = {
+            weights: [], // { date: 'YYYY-MM-DD', timestamp: ms, weight: kg }
+            bodyFat: [], // { date: 'YYYY-MM-DD', timestamp: ms, percentage: % }
+            startWeight: 91.4,
+            targetWeight: 82,
+            lastBackup: null
+        };
+
+        function init() {
+            loadData();
+            updateUI();
+            checkBackupWarning();
+            
+            // Auto-focus input
+            document.getElementById('weightInput').focus();
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('weightTrackerV2');
+            if (saved) {
+                data = { ...data, ...JSON.parse(saved) };
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('weightTrackerV2', JSON.stringify(data));
+        }
+
+        function logWeight() {
+            const weight = parseFloat(document.getElementById('weightInput').value);
+            if (!weight || weight < 40 || weight > 200) {
+                alert('Please enter a valid weight between 40-200 kg');
+                return;
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            const existing = data.weights.findIndex(w => w.date === today);
+            
+            const entry = {
+                date: today,
+                timestamp: Date.now(),
+                weight: weight
+            };
+
+            const isFirstEntry = data.weights.length === 0;
+            const oldStreak = calculateStreak();
+
+            if (existing >= 0) {
+                data.weights[existing] = entry;
+            } else {
+                data.weights.push(entry);
+                data.weights.sort((a, b) => new Date(a.date) - new Date(b.date));
+            }
+
+            // Update start weight if this is first entry
+            if (isFirstEntry) {
+                data.startWeight = weight;
+            }
+
+            saveData();
+            document.getElementById('weightInput').value = '';
+            updateUI();
+
+            // Check for celebrations
+            const newStreak = calculateStreak();
+            checkCelebrations(newStreak, oldStreak);
+        }
+
+        function calculateStreak() {
+            if (data.weights.length === 0) return 0;
+
+            let streak = 0;
+            let currentDate = new Date();
+            currentDate.setHours(0, 0, 0, 0);
+
+            while (true) {
+                const dateStr = currentDate.toISOString().split('T')[0];
+                const hasEntry = data.weights.some(w => w.date === dateStr);
+                
+                if (hasEntry) {
+                    streak++;
+                    currentDate.setDate(currentDate.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+
+            return streak;
+        }
+
+        function calculate7DayAvg() {
+            if (data.weights.length === 0) return null;
+            const last7 = data.weights.slice(-7);
+            return last7.reduce((sum, w) => sum + w.weight, 0) / last7.length;
+        }
+
+        function isSunday() {
+            return new Date().getDay() === 0;
+        }
+
+        function logBodyFat() {
+            const bf = parseFloat(document.getElementById('bfInput').value);
+            if (!bf || bf < 5 || bf > 50) {
+                alert('Please enter a valid body fat % between 5-50');
+                return;
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            const existing = data.bodyFat.findIndex(b => b.date === today);
+            
+            const entry = {
+                date: today,
+                timestamp: Date.now(),
+                percentage: bf
+            };
+
+            if (existing >= 0) {
+                data.bodyFat[existing] = entry;
+            } else {
+                data.bodyFat.push(entry);
+                data.bodyFat.sort((a, b) => new Date(a.date) - new Date(b.date));
+            }
+
+            saveData();
+            document.getElementById('bfInput').value = '';
+            updateUI();
+            alert(`✅ Body fat logged: ${bf}%`);
+        }
+
+        function updateUI() {
+            const streak = calculateStreak();
+            const today = new Date().toISOString().split('T')[0];
+            const loggedToday = data.weights.some(w => w.date === today);
+
+            // Update streak
+            document.getElementById('streakNumber').textContent = streak;
+            document.getElementById('streakEmoji').textContent = streak >= 7 ? '🔥' : '💪';
+
+            // Show/hide log section based on whether already logged
+            if (loggedToday) {
+                document.getElementById('loggedToday').style.display = 'block';
+                document.getElementById('logSection').style.display = 'none';
+            } else {
+                document.getElementById('loggedToday').style.display = 'none';
+                document.getElementById('logSection').style.display = 'block';
+            }
+
+            // Show Sunday section only on Sundays
+            const sundaySection = document.getElementById('sundaySection');
+            if (isSunday()) {
+                sundaySection.classList.add('show');
+            } else {
+                sundaySection.classList.remove('show');
+            }
+
+            // Update dashboard
+            const avg = calculate7DayAvg();
+            if (avg) {
+                document.getElementById('avgWeight').textContent = avg.toFixed(1);
+                
+                const totalLost = data.startWeight - avg;
+                document.getElementById('totalLost').textContent = totalLost > 0 ? 
+                    `-${totalLost.toFixed(1)} kg` : '+' + Math.abs(totalLost).toFixed(1) + ' kg';
+                
+                const toGoal = avg - data.targetWeight;
+                document.getElementById('toGoal').textContent = toGoal.toFixed(1) + ' kg';
+
+                // Progress
+                const totalToLose = data.startWeight - data.targetWeight;
+                const progress = ((data.startWeight - avg) / totalToLose) * 100;
+                document.getElementById('progressFill').style.width = Math.min(100, Math.max(0, progress)) + '%';
+                document.getElementById('progressText').textContent = 
+                    `${Math.round(progress)}% complete`;
+            }
+
+            // Update body fat display
+            if (data.bodyFat.length > 0) {
+                const latest = data.bodyFat[data.bodyFat.length - 1];
+                document.getElementById('currentBF').textContent = latest.percentage.toFixed(1) + '%';
+                const bfDate = new Date(latest.date);
+                const daysSince = Math.floor((Date.now() - bfDate.getTime()) / (1000 * 60 * 60 * 24));
+                if (daysSince === 0) {
+                    document.getElementById('bfDate').textContent = 'Today';
+                } else if (daysSince === 1) {
+                    document.getElementById('bfDate').textContent = 'Yesterday';
+                } else {
+                    document.getElementById('bfDate').textContent = `${daysSince} days ago`;
+                }
+            } else {
+                document.getElementById('currentBF').textContent = '--';
+                document.getElementById('bfDate').textContent = 'Not logged yet';
+            }
+
+            updateHistory();
+        }
+
+        function updateHistory() {
+            const list = document.getElementById('historyList');
+            if (data.weights.length === 0) {
+                list.innerHTML = '<div style="text-align: center; color: rgba(255,255,255,0.5); padding: 20px;">No entries yet</div>';
+                return;
+            }
+
+            // Combine weights and body fat data
+            const combined = [];
+            data.weights.forEach(w => {
+                const bf = data.bodyFat.find(b => b.date === w.date);
+                combined.push({
+                    date: w.date,
+                    weight: w.weight,
+                    bf: bf ? bf.percentage : null
+                });
+            });
+
+            const recent = combined.slice(-14).reverse();
+            list.innerHTML = recent.map(entry => `
+                <div class="history-item">
+                    <div>
+                        <div class="history-date">${formatDate(new Date(entry.date))}</div>
+                        ${entry.bf ? `<div style="font-size: 12px; color: #fbbf24; margin-top: 3px;">BF: ${entry.bf.toFixed(1)}%</div>` : ''}
+                    </div>
+                    <div class="history-value">${entry.weight.toFixed(1)} kg</div>
+                </div>
+            `).join('');
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('en-GB', { 
+                day: 'numeric', 
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function checkCelebrations(newStreak, oldStreak) {
+            const milestones = [
+                { days: 3, emoji: '💪', title: '3 Day Streak!', message: 'You\'re building a habit' },
+                { days: 7, emoji: '🔥', title: '7 Day Streak!', message: 'One week strong!' },
+                { days: 14, emoji: '🎯', title: '14 Day Streak!', message: 'Two weeks of consistency!' },
+                { days: 21, emoji: '⭐', title: '21 Day Streak!', message: 'Habits are formed around 21 days!' },
+                { days: 30, emoji: '🏆', title: '30 Day Streak!', message: 'One month of dedication!' },
+                { days: 50, emoji: '🚀', title: '50 Day Streak!', message: 'You\'re unstoppable!' },
+                { days: 100, emoji: '👑', title: '100 Day Streak!', message: 'You\'re a champion!' }
+            ];
+
+            const milestone = milestones.find(m => newStreak === m.days && newStreak > oldStreak);
+            if (milestone) {
+                showCelebration(milestone.emoji, milestone.title, milestone.message);
+            }
+        }
+
+        function showCelebration(emoji, title, message) {
+            document.getElementById('celebrationEmoji').textContent = emoji;
+            document.getElementById('celebrationTitle').textContent = title;
+            document.getElementById('celebrationMessage').textContent = message;
+            document.getElementById('celebration').classList.add('show');
+        }
+
+        function closeCelebration() {
+            document.getElementById('celebration').classList.remove('show');
+        }
+
+        function toggleDetails() {
+            const section = document.getElementById('detailsSection');
+            const btn = document.getElementById('detailsToggleText');
+            
+            if (section.classList.contains('show')) {
+                section.classList.remove('show');
+                btn.textContent = 'Show Details & History';
+            } else {
+                section.classList.add('show');
+                btn.textContent = 'Hide Details';
+                initChart();
+            }
+        }
+
+        function initChart() {
+            if (chart) {
+                updateChart();
+                return;
+            }
+
+            chart = new Chart(document.getElementById('weightChart'), {
+                type: 'line',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: 'white' } }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: 'rgba(255,255,255,0.7)' },
+                            grid: { color: 'rgba(255,255,255,0.1)' }
+                        },
+                        y: {
+                            ticks: { color: 'rgba(255,255,255,0.7)' },
+                            grid: { color: 'rgba(255,255,255,0.1)' }
+                        }
+                    }
+                }
+            });
+
+            updateChart();
+        }
+
+        function updateChart() {
+            if (!chart) return;
+
+            const last30 = data.weights.slice(-30);
+            const dates = last30.map(w => formatDate(new Date(w.date)).split(' ').slice(0, 2).join(' '));
+            const weights = last30.map(w => w.weight);
+
+            // Calculate 7-day rolling average
+            const rollingAvgs = [];
+            for (let i = 0; i < last30.length; i++) {
+                const start = Math.max(0, i - 6);
+                const slice = weights.slice(start, i + 1);
+                const avg = slice.reduce((a, b) => a + b, 0) / slice.length;
+                rollingAvgs.push(avg);
+            }
+
+            chart.data = {
+                labels: dates,
+                datasets: [
+                    {
+                        label: 'Daily Weight',
+                        data: weights,
+                        borderColor: '#60a5fa',
+                        backgroundColor: 'rgba(96, 165, 250, 0.1)',
+                        tension: 0.1,
+                        pointRadius: 3
+                    },
+                    {
+                        label: '7-Day Average',
+                        data: rollingAvgs,
+                        borderColor: '#fbbf24',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }
+                ]
+            };
+            chart.update();
+        }
+
+        function checkBackupWarning() {
+            const section = document.getElementById('backupSection');
+            const lastBackup = data.lastBackup;
+            
+            if (!lastBackup || (Date.now() - lastBackup) / (1000 * 60 * 60 * 24) > 7) {
+                section.classList.add('show');
+            }
+        }
+
+        function downloadBackup() {
+            const backup = {
+                version: 2,
+                exported: new Date().toISOString(),
+                data: data
+            };
+
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `weight-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            data.lastBackup = Date.now();
+            saveData();
+            document.getElementById('backupSection').classList.remove('show');
+            alert('✅ Backup downloaded!');
+        }
+
+        function restoreBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backup = JSON.parse(e.target.result);
+                    if (backup.version && backup.data) {
+                        if (confirm('This will replace all current data. Continue?')) {
+                            data = backup.data;
+                            saveData();
+                            init();
+                            alert('✅ Backup restored!');
+                        }
+                    } else {
+                        alert('❌ Invalid backup file');
+                    }
+                } catch (err) {
+                    alert('❌ Error reading backup file');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ This will delete ALL your data. Are you sure?')) {
+                if (confirm('Last chance - this cannot be undone!')) {
+                    localStorage.removeItem('weightTrackerV2');
+                    location.reload();
+                }
+            }
+        }
+
+        // Initialize
+        init();
+    </script>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>
